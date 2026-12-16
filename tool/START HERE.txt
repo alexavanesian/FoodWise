@@ -1,0 +1,17 @@
+FoodWise for Windows
+
+1. Right-click FoodWise-Classroom.zip and choose Extract All.
+2. Open the extracted folder and double-click Open FoodWise.cmd.
+3. Keep the terminal open. If the browser does not open, go to
+   http://127.0.0.1:47826/ in Chrome or Edge. Press Ctrl+C to stop.
+
+This is the Flutter browser demo. No phone, emulator or developer tools
+are needed. Keep the site folder next to the launcher. Use the same
+browser profile to keep your data. Settings lets you switch languages.
+
+Try adding Milk with quantity 1 and tomorrow's expiration date. Open
+My Food, choose Milk, mark it used and check Statistics. The globe
+button needs internet. Type a name to work offline.
+
+For the Android project, SQLite code and full demo steps, open source
+and read README.md. Android notifications are available on Android only.
