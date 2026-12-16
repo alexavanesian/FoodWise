@@ -63,3 +63,7 @@ flutter build apk --debug
 ```
 
 The model checks require only Dart. The integration test needs an Android device or emulator and uses a separate `foodwise_test.db` file. The debug APK is generated under `build/app/outputs/flutter-apk/`.
+
+## Classroom verification
+
+[Home screen](docs/home.png) shows the Section 1 layout. Section 2 covers navigation. Section 3 rules 3 and 6 cover opening a blank form and saving required fields. Rules 4 and 5 cover details and editing. Rules 8, 9 and 10 distinguish using, discarding and deleting food.
