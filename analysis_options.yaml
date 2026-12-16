@@ -1,0 +1,7 @@
+formatter:
+  page_width: 80
+analyzer:
+  exclude:
+    - build/**
+    - android/**
+include: package:flutter_lints/flutter.yaml
