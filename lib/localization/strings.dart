@@ -101,6 +101,12 @@ class Strings {
       'Used items with recorded prices',
       'Օգտագործված մթերք՝ նշված գնով',
     ),
+    'mostUsed': ('Most used food', 'Ամենաշատ օգտագործված մթերքը'),
+    'selectChart': (
+      'Select a bar to see foods',
+      'Ընտրեք սյունակը՝ մթերքները տեսնելու համար',
+    ),
+    'noUsed': ('No food marked as used', 'Օգտագործված մթերք չկա'),
     'top': ('Most wasted food', 'Ամենաշատ թափված մթերքը'),
     'noWaste': ('No waste recorded', 'Թափված մթերք չկա'),
     'noStats': (
@@ -114,6 +120,19 @@ class Strings {
     'reminders': ('Expiration reminders', 'Ժամկետի հիշեցումներ'),
     'notify': ('Notify me', 'Ծանուցել'),
     'time': ('Reminder time', 'Հիշեցման ժամ'),
+    'dark': ('Dark mode', 'Մուգ ռեժիմ'),
+    'demo': ('Classroom demo', 'Ուսումնական ռեժիմ'),
+    'demoHint': (
+      'Try sample food and statistics. Leaving the demo discards only your practice changes.',
+      'Փորձեք օրինակելի տվյալներով։ Ռեժիմից դուրս գալիս կջնջվեն միայն փորձնական փոփոխությունները։',
+    ),
+    'exitDemo': ('Exit demo', 'Ավարտել փորձարկումը'),
+    'sampleClear': ('Clear sample data', 'Ջնջել փորձնական տվյալները'),
+    'sampleWarning': (
+      'Only the sample inventory and its history will be cleared.',
+      'Կջնջվեն միայն փորձնական մթերքներն ու դրանց պատմությունը։',
+    ),
+    'share': ('Share of completed items', 'Ավարտված գրառումների բաժինը'),
     'language': ('Language', 'Լեզու'),
     'data': ('Data & storage', 'Տվյալներ և հիշողություն'),
     'clear': ('Delete all data', 'Ջնջել բոլոր տվյալները'),

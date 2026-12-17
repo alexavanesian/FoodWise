@@ -122,16 +122,8 @@ class FoodTile extends StatelessWidget {
                       Heading(food.name),
                       const SizedBox(height: 4),
                       Text('${t.amount(food)}  •  $date'),
-                      if (days <= 3)
-                        Text(
-                          t.timing(days),
-                          style: TextStyle(
-                            fontWeight: FontWeight.bold,
-                            color: days <= 1
-                                ? const Color(0xffb3261e)
-                                : const Color(0xff895200),
-                          ),
-                        ),
+                      const SizedBox(height: 8),
+                      ExpiryBadge(days),
                     ],
                   ),
                 ),
@@ -161,4 +153,50 @@ class AddButton extends StatelessWidget {
     icon: const Icon(Icons.add),
     label: Text(context.t('add')),
   );
+}
+
+class ExpiryBadge extends StatelessWidget {
+  const ExpiryBadge(this.days, {super.key});
+  final int days;
+  @override
+  Widget build(BuildContext context) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final (icon, ink) = switch (days) {
+      < 0 => (Icons.error_outline, Theme.of(context).colorScheme.error),
+      0 => (
+        Icons.timer_outlined,
+        dark ? const Color(0xffffb18a) : const Color(0xffa33b00),
+      ),
+      <= 3 => (
+        Icons.schedule,
+        dark ? const Color(0xffffd47b) : const Color(0xff835000),
+      ),
+      _ => (Icons.check_circle_outline, Theme.of(context).colorScheme.primary),
+    };
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: ink.withValues(alpha: 0.11),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, color: ink, size: 16),
+            const SizedBox(width: 5),
+            Flexible(
+              child: Text(
+                context.t.timing(days),
+                style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                  color: ink,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }

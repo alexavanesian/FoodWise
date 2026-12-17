@@ -2,13 +2,15 @@ import 'package:flutter/material.dart';
 
 import '../models/food.dart';
 import '../database/storage.dart';
+import '../database/food_store.dart';
 import '../widgets/ingredient_picker.dart';
 import '../localization/strings.dart';
 import '../widgets/common.dart';
 
 class FoodForm extends StatefulWidget {
   final Food? food;
-  const FoodForm({this.food, super.key});
+  final FoodStore? store;
+  const FoodForm({this.food, this.store, super.key});
   @override
   State<FoodForm> createState() => _FoodFormState();
 }
@@ -86,10 +88,11 @@ class _FoodFormState extends State<FoodForm> {
     setState(() => busy = true);
     try {
       if (old == null) {
-        await DatabaseHelper.instance.insertFood(food);
+        await (widget.store ?? DatabaseHelper.instance).insertFood(food);
         if (mounted) Navigator.pop(context, true);
       } else {
-        final count = await DatabaseHelper.instance.updateFood(food);
+        final count = await (widget.store ?? DatabaseHelper.instance)
+            .updateFood(food);
         if (!mounted) return;
         if (count == 0) {
           setState(() => busy = false);

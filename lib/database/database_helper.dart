@@ -4,7 +4,9 @@ import 'package:sqflite/sqflite.dart';
 import '../models/food.dart';
 import '../models/statistics.dart';
 
-class DatabaseHelper {
+import 'food_store.dart';
+
+class DatabaseHelper implements FoodStore {
   static final DatabaseHelper instance = DatabaseHelper._init();
   final String _fileName;
   DatabaseHelper._init() : _fileName = 'foodwise.db';
@@ -37,11 +39,13 @@ class DatabaseHelper {
     return _database!;
   }
 
+  @override
   Future<int> insertFood(Food food) async {
     final db = await database;
     return db.insert('foods', food.toMap());
   }
 
+  @override
   Future<List<Food>> getFoods() async {
     final db = await database;
     final rows = await db.query(
@@ -53,6 +57,7 @@ class DatabaseHelper {
     return rows.map(Food.fromMap).toList();
   }
 
+  @override
   Future<int> updateFood(Food food) async {
     final db = await database;
     return db.update(
@@ -63,6 +68,7 @@ class DatabaseHelper {
     );
   }
 
+  @override
   Future<int> deleteFood(int id) async {
     final db = await database;
     return db.delete(
@@ -72,6 +78,7 @@ class DatabaseHelper {
     );
   }
 
+  @override
   Future<int> markFood(int id, String status) async {
     if (status != 'used' && status != 'wasted') {
       throw ArgumentError.value(status);
@@ -85,6 +92,7 @@ class DatabaseHelper {
     );
   }
 
+  @override
   Future<Statistics> getStatistics() async {
     final db = await database;
     final today = DateTime.now();
@@ -101,6 +109,7 @@ class DatabaseHelper {
     return Statistics.fromRows(rows);
   }
 
+  @override
   Future<int> deleteAllData() async {
     final db = await database;
     return db.delete('foods');

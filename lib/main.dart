@@ -19,42 +19,52 @@ class FoodWise extends StatefulWidget {
 }
 
 class _FoodWiseState extends State<FoodWise> {
-  late String language =
-      widget.prefs.getString('language') ?? (kIsWeb ? 'en' : 'hy');
-  @override
-  Widget build(BuildContext context) {
+  ThemeData theme(Brightness brightness) {
+    final dark = brightness == Brightness.dark;
     final colors = ColorScheme.fromSeed(
+      brightness: brightness,
       seedColor: const Color(0xff14684c),
-      primary: const Color(0xff126347),
-      primaryContainer: const Color(0xffcef1dc),
-      surface: const Color(0xfff5f8f4),
+      primary: dark ? const Color(0xff88dbb5) : const Color(0xff126347),
+      primaryContainer: dark
+          ? const Color(0xff164c3a)
+          : const Color(0xffcef1dc),
+      surface: dark ? const Color(0xff101915) : const Color(0xfff5f8f4),
     );
     const size = Size(0, 50);
+    return ThemeData(
+      useMaterial3: true,
+      fontFamilyFallback: const ['FoodWiseArmenian'],
+      colorScheme: colors,
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(minimumSize: size),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(minimumSize: size),
+      ),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: colors.surfaceContainerLowest,
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final language =
+        widget.prefs.getString('language') ?? (kIsWeb ? 'en' : 'hy');
     return MaterialApp(
       title: 'FoodWise',
       debugShowCheckedModeBanner: false,
       locale: Locale(language),
       supportedLocales: const [Locale('hy'), Locale('en')],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
-      theme: ThemeData(
-        useMaterial3: true,
-        colorScheme: colors,
-        filledButtonTheme: FilledButtonThemeData(
-          style: FilledButton.styleFrom(minimumSize: size),
-        ),
-        outlinedButtonTheme: OutlinedButtonThemeData(
-          style: OutlinedButton.styleFrom(minimumSize: size),
-        ),
-        inputDecorationTheme: InputDecorationTheme(
-          filled: true,
-          fillColor: colors.surfaceContainerLowest,
-          border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
-        ),
-      ),
-      home: Dashboard(
-        widget.prefs,
-        (value) => setState(() => language = value),
-      ),
+      theme: theme(Brightness.light),
+      darkTheme: theme(Brightness.dark),
+      themeMode: widget.prefs.getBool('dark') == true
+          ? ThemeMode.dark
+          : ThemeMode.light,
+      home: Dashboard(widget.prefs, () => setState(() {})),
     );
   }
 }

@@ -14,13 +14,16 @@ import 'details.dart';
 import 'settings.dart';
 import 'statistics_screen.dart';
 import '../database/storage.dart';
+import '../database/food_store.dart';
+import '../database/browser_storage.dart' as browser;
+import '../models/samples.dart';
 import '../services/reminders.dart';
 import '../widgets/common.dart';
 
 class Dashboard extends StatefulWidget {
   final SharedPreferences prefs;
-  final ValueChanged<String> language;
-  const Dashboard(this.prefs, this.language, {super.key});
+  final VoidCallback appearanceChanged;
+  const Dashboard(this.prefs, this.appearanceChanged, {super.key});
   @override
   State<Dashboard> createState() => _DashboardState();
 }
@@ -33,6 +36,27 @@ class _DashboardState extends State<Dashboard> with WidgetsBindingObserver {
     Icons.bar_chart,
     Icons.settings_outlined,
   ];
+  FoodStore? practice;
+  FoodStore get store => practice ?? DatabaseHelper.instance;
+  void toggleDemo() {
+    if (busy) return;
+    final armenian = context.t.language == 'hy';
+    setState(() {
+      practice = practice == null
+          ? browser.DatabaseHelper.practice(
+              sampleRows(DateTime.now(), armenian: armenian),
+            )
+          : null;
+      foods = [];
+      stats = null;
+      hasInventory = false;
+      history
+        ..clear()
+        ..add(0);
+    });
+    unawaited(refresh());
+  }
+
   final reminders = Reminders();
   final history = <int>[0];
   int get index => history.last;
@@ -66,12 +90,15 @@ class _DashboardState extends State<Dashboard> with WidgetsBindingObserver {
 
   // Serialize scheduling so that the newest inventory always wins.
   Future<void> schedule({bool force = false}) {
-    if (kIsWeb || (!force && !enabled)) return Future.value();
+    if (practice != null || kIsWeb || (!force && !enabled)) {
+      return Future.value();
+    }
+    final savedFoods = foods;
     pending = pending.then((_) async {
       if (!mounted) return;
       try {
         final t = Strings(widget.prefs.getString('language') ?? 'hy');
-        await reminders.sync(foods, t, days, minutes, enabled: enabled);
+        await reminders.sync(savedFoods, t, days, minutes, enabled: enabled);
       } catch (e) {
         if (mounted) message(context, context.t('failed'));
       }
@@ -87,11 +114,9 @@ class _DashboardState extends State<Dashboard> with WidgetsBindingObserver {
       loadFailed = false;
     });
     try {
-      final items = await DatabaseHelper.instance.getFoods();
+      final items = await store.getFoods();
       if (!mounted || request != revision) return;
-      final totals = needStats
-          ? await DatabaseHelper.instance.getStatistics()
-          : null;
+      final totals = needStats ? await store.getStatistics() : null;
       if (!mounted || request != revision) return;
       setState(() {
         foods = items;
@@ -128,7 +153,7 @@ class _DashboardState extends State<Dashboard> with WidgetsBindingObserver {
   Future<void> add() async {
     final saved = await Navigator.push<bool>(
       context,
-      MaterialPageRoute(builder: (_) => const FoodForm()),
+      MaterialPageRoute(builder: (_) => FoodForm(store: store)),
     );
     if (mounted && saved == true) await refresh();
   }
@@ -136,7 +161,7 @@ class _DashboardState extends State<Dashboard> with WidgetsBindingObserver {
   void open(Food food) {
     Navigator.push<void>(
       context,
-      MaterialPageRoute(builder: (_) => Details(food, refresh)),
+      MaterialPageRoute(builder: (_) => Details(food, refresh, store: store)),
     );
   }
 
@@ -162,7 +187,7 @@ class _DashboardState extends State<Dashboard> with WidgetsBindingObserver {
         message(context, context.t('prefsError'));
         return;
       }
-      if (key == 'language') widget.language(value as String);
+      if (key == 'language' || key == 'dark') widget.appearanceChanged();
       if (enabled) {
         if (hasInventory) {
           await schedule();
@@ -185,7 +210,7 @@ class _DashboardState extends State<Dashboard> with WidgetsBindingObserver {
     if (busy) return;
     setState(() => busy = true);
     try {
-      await DatabaseHelper.instance.deleteAllData();
+      await store.deleteAllData();
       if (!mounted) return;
       revision++;
       setState(() {
@@ -215,6 +240,9 @@ class _DashboardState extends State<Dashboard> with WidgetsBindingObserver {
             ),
           Expanded(
             child: Settings(
+              dark: widget.prefs.getBool('dark') ?? false,
+              demo: practice != null,
+              toggleDemo: toggleDemo,
               enabled: enabled,
               days: days,
               minutes: minutes,
@@ -252,6 +280,20 @@ class _DashboardState extends State<Dashboard> with WidgetsBindingObserver {
       },
       child: Scaffold(
         appBar: AppBar(
+          actions: [
+            if (practice != null && MediaQuery.sizeOf(context).width < 500)
+              IconButton(
+                tooltip: t('exitDemo'),
+                onPressed: busy ? null : toggleDemo,
+                icon: const Icon(Icons.exit_to_app),
+              )
+            else if (practice != null)
+              TextButton.icon(
+                onPressed: busy ? null : toggleDemo,
+                icon: const Icon(Icons.exit_to_app),
+                label: Text(t('exitDemo')),
+              ),
+          ],
           leading: index == 0
               ? Icon(Icons.eco, color: Theme.of(context).colorScheme.primary)
               : BackButton(onPressed: back),

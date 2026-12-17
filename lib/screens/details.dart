@@ -3,13 +3,15 @@ import 'package:flutter/material.dart';
 import '../localization/strings.dart';
 import '../models/food.dart';
 import '../database/storage.dart';
+import '../database/food_store.dart';
 import '../widgets/common.dart';
 import 'food_form.dart';
 
 class Details extends StatefulWidget {
   final Food food;
   final VoidCallback changed;
-  const Details(this.food, this.changed, {super.key});
+  final FoodStore? store;
+  const Details(this.food, this.changed, {this.store, super.key});
   @override
   State<Details> createState() => _DetailsState();
 }
@@ -20,7 +22,9 @@ class _DetailsState extends State<Details> {
   Future<void> edit() async {
     final updated = await Navigator.push<Food>(
       context,
-      MaterialPageRoute(builder: (_) => FoodForm(food: food)),
+      MaterialPageRoute(
+        builder: (_) => FoodForm(food: food, store: widget.store),
+      ),
     );
     if (!mounted || updated == null) return;
     setState(() => food = updated);
@@ -35,7 +39,7 @@ class _DetailsState extends State<Details> {
     if (!mounted) return;
     setState(() => busy = true);
     try {
-      final db = DatabaseHelper.instance;
+      final db = widget.store ?? DatabaseHelper.instance;
       final count = action == 'delete'
           ? await db.deleteFood(food.id!)
           : await db.markFood(food.id!, action);
@@ -94,16 +98,18 @@ class _DetailsState extends State<Details> {
                           children: [
                             Expanded(child: Text(t(entry.key))),
                             Expanded(
-                              child: Text(
-                                entry.value,
-                                textAlign: TextAlign.end,
-                                style: TextStyle(
-                                  fontWeight: FontWeight.bold,
-                                  color: entry.key == 'status' && food.days <= 3
-                                      ? Theme.of(context).colorScheme.error
-                                      : null,
-                                ),
-                              ),
+                              child: entry.key == 'status'
+                                  ? Align(
+                                      alignment: Alignment.centerRight,
+                                      child: ExpiryBadge(food.days),
+                                    )
+                                  : Text(
+                                      entry.value,
+                                      textAlign: TextAlign.end,
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
                             ),
                           ],
                         ),

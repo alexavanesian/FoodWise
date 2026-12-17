@@ -5,12 +5,16 @@ import '../localization/strings.dart';
 import '../widgets/common.dart';
 
 class Settings extends StatelessWidget {
-  final bool enabled, busy;
+  final bool enabled, busy, dark, demo;
+  final VoidCallback toggleDemo;
   final int days, minutes;
   final Future<void> Function(String key, Object value) change;
   final VoidCallback clear;
   const Settings({
     super.key,
+    required this.dark,
+    required this.demo,
+    required this.toggleDemo,
     required this.enabled,
     required this.days,
     required this.minutes,
@@ -28,9 +32,30 @@ class Settings extends StatelessWidget {
         padding: padding,
         children: [
           if (busy) const LinearProgressIndicator(),
+          Panel(
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              secondary: const Icon(Icons.dark_mode_outlined),
+              title: Heading(t('dark')),
+              value: dark,
+              onChanged: (value) => change('dark', value),
+            ),
+          ),
+          gap,
+          Panel(
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              secondary: const Icon(Icons.school_outlined),
+              title: Heading(t('demo')),
+              subtitle: Text(t('demoHint')),
+              value: demo,
+              onChanged: (_) => toggleDemo(),
+            ),
+          ),
+          gap,
           if (kIsWeb)
             Panel(Text(t('androidReminders')))
-          else
+          else if (!demo)
             Panel(
               Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -107,13 +132,17 @@ class Settings extends StatelessWidget {
                     foregroundColor: Theme.of(context).colorScheme.error,
                   ),
                   onPressed: () async {
-                    if (await confirm(context, t('clear'), t('warning')) &&
+                    if (await confirm(
+                          context,
+                          t(demo ? 'sampleClear' : 'clear'),
+                          t(demo ? 'sampleWarning' : 'warning'),
+                        ) &&
                         context.mounted) {
                       clear();
                     }
                   },
                   icon: const Icon(Icons.delete_outline),
-                  label: Text(t('clear')),
+                  label: Text(t(demo ? 'sampleClear' : 'clear')),
                 ),
               ],
             ),
