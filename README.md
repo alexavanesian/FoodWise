@@ -6,7 +6,13 @@ FoodWise is a Flutter Android app for tracking food, expiration dates and waste.
 
 Extract **FoodWise-Classroom.zip** and double-click **Open FoodWise.cmd** in the extracted folder. Keep the terminal open. The demo serves the Flutter app at http://127.0.0.1:47826/ on this computer only. Close the tab and press Ctrl+C in the terminal when finished.
 
-The demo starts in English. Switch to Armenian in Settings. Browser storage is separate from Android SQLite and stays in the same browser profile. The six screens and navigation follow specification Sections 1 and 2. For the Section 3 add, edit, discard and delete actions, follow steps 1 through 4 below. Reminders require Android. Ingredient suggestions and missing font downloads can require internet.
+The demo starts in English. Switch to Armenian in Settings. Browser storage is separate from Android SQLite and stays in the same browser profile. The six screens and navigation follow specification Sections 1 and 2. For the Section 3 add, edit, discard and delete actions, follow steps 1 through 4 below. Reminders require Android. Ingredient suggestions use the internet. Both interface languages and the dram symbol work offline with Noto Sans Armenian in `assets/fonts/` under the included SIL Open Font License.
+
+### Practice with sample food
+
+Choose your language in Settings, then enable **Classroom demo**. The app creates six practice items and nine completed entries in memory. Use **Exit demo** or reload to return to saved data. Editing, deleting and clearing practice food only affect that session. Dark mode and language preferences persist.
+
+Home and My Food use labeled badges for overdue, today, one to three days, and later dates. In Statistics, select **Used** or **Wasted** to see the top three foods and their shares in that group. The samples start with six used, three wasted and 2,880 AMD saved. See the Section 1 screens and Section 3 rules 8 and 9 for the two outcomes.
 
 To rebuild from a clean checkout with Flutter on PATH, run `flutter pub get`, then `flutter build web --release --no-web-resources-cdn` and open `tool\Open FoodWise.cmd`. For distribution, commit changes first and run `.\tool\package_demo.ps1` in PowerShell with Git installed. The ZIP includes the committed source and the web build. Web startup files live in `web/`, Android icons in `android/app/src/main/res/drawable/`, widget tests in `test/` and database tests in `integration_test/`. Use `dart format lib test integration_test tool` for Dart files.
 

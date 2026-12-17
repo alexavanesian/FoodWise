@@ -9,6 +9,11 @@ This is the Flutter browser demo. No phone, emulator or developer tools
 are needed. Keep the site folder next to the launcher. Use the same
 browser profile to keep your data. Settings lets you switch languages.
 
+Open Settings and switch on Classroom demo to try six sample foods.
+Select Used or Wasted in Statistics to compare the most common foods.
+Exit demo or reload to return to your saved inventory. Practice changes
+are temporary. Dark mode and language choices are saved.
+
 Try adding Milk with quantity 1 and tomorrow's expiration date. Open
 My Food, choose Milk, mark it used and check Statistics. The globe
 button needs internet. Type a name to work offline.
@@ -16,5 +21,4 @@ button needs internet. Type a name to work offline.
 For the Android project, SQLite code and full demo steps, open source
 and read README.md. Android notifications are available on Android only.
 
-Connect to the internet for Armenian text and the dram currency symbol
-on first use. The English demo works offline with typed food names.
+Both English and Armenian work offline, including the dram symbol.

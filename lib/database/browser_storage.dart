@@ -1,27 +1,37 @@
-// Only the laptop browser demo uses this store. Android uses sqflite.
+// Browser data persists in preferences. Practice data stays in memory.
 import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/food.dart';
 import '../models/statistics.dart';
 
-class DatabaseHelper {
+import 'food_store.dart';
+
+class DatabaseHelper implements FoodStore {
   DatabaseHelper._();
+  DatabaseHelper.practice(this._samples);
+  List<Map<String, dynamic>>? _samples;
   static final instance = DatabaseHelper._();
   static const _key = 'foodwise.browser.foods';
 
   Future<List<Map<String, dynamic>>> _read() async {
+    if (_samples case final rows?) return rows;
     final prefs = await SharedPreferences.getInstance();
     final rows = jsonDecode(prefs.getString(_key) ?? '[]') as List;
     return rows.cast<Map<String, dynamic>>();
   }
 
   Future<void> _save(List<Map<String, dynamic>> rows) async {
+    if (_samples != null) {
+      _samples = rows;
+      return;
+    }
     final prefs = await SharedPreferences.getInstance();
     if (!await prefs.setString(_key, jsonEncode(rows))) {
       throw StateError('Browser storage unavailable');
     }
   }
 
+  @override
   Future<int> insertFood(Food food) async {
     final rows = await _read();
     final id = rows.isEmpty ? 1 : (rows.last['id'] as int) + 1;
@@ -30,6 +40,7 @@ class DatabaseHelper {
     return id;
   }
 
+  @override
   Future<List<Food>> getFoods() async {
     final rows = await _read();
     final items = rows
@@ -58,8 +69,11 @@ class DatabaseHelper {
     return 1;
   }
 
+  @override
   Future<int> updateFood(Food food) => _change(food.id!, food.toMap());
+  @override
   Future<int> deleteFood(int id) => _change(id, null);
+  @override
   Future<int> markFood(int id, String status) {
     if (status != 'used' && status != 'wasted') {
       throw ArgumentError.value(status);
@@ -70,6 +84,7 @@ class DatabaseHelper {
     });
   }
 
+  @override
   Future<Statistics> getStatistics() async {
     final today = DateTime.now();
     final start = isoDate(DateTime(today.year, today.month, today.day - 29));
@@ -109,6 +124,7 @@ class DatabaseHelper {
     return Statistics.fromRows(totals);
   }
 
+  @override
   Future<int> deleteAllData() async {
     final rows = await _read();
     await _save([]);

@@ -3,7 +3,9 @@ class Statistics {
   final num? savings;
   final List<({String name, int count})> breakdown;
 
+  final List<({String name, int count})> usedBreakdown;
   const Statistics({
+    this.usedBreakdown = const [],
     required this.used,
     required this.wasted,
     required this.priced,
@@ -17,11 +19,15 @@ class Statistics {
 
   factory Statistics.fromRows(List<Map<String, Object?>> rows) {
     int used = 0, wasted = 0, priced = 0, cents = 0;
+    final usedBreakdown = <({String name, int count})>[];
     final breakdown = <({String name, int count})>[];
     for (final row in rows) {
       final count = row['amount'] as int;
       if (row['status'] == 'used') {
         used += count;
+        if (row['name'] case final String name) {
+          usedBreakdown.add((name: name, count: count));
+        }
         priced += row['priced'] as int;
         cents += row['cents'] as int? ?? 0;
       } else if (row['status'] == 'wasted') {
@@ -35,6 +41,7 @@ class Statistics {
       priced: priced,
       savings: priced == 0 ? null : cents / 100,
       breakdown: breakdown,
+      usedBreakdown: usedBreakdown,
     );
   }
 }

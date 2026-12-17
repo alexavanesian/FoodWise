@@ -1,6 +1,9 @@
-import '../lib/models/food.dart';
-import '../lib/models/statistics.dart';
-import '../lib/models/ingredient.dart';
+import 'dart:io';
+
+import 'package:foodwise/models/food.dart';
+import 'package:foodwise/models/samples.dart';
+import 'package:foodwise/models/statistics.dart';
+import 'package:foodwise/models/ingredient.dart';
 
 int checks = 0;
 void check(bool ok, String label) {
@@ -9,6 +12,47 @@ void check(bool ok, String label) {
 }
 
 void main() {
+  final today = DateTime(2026, 1, 1);
+  final samples = sampleRows(today, armenian: false);
+  final active = samples
+      .where((r) => r['status'] == 'active')
+      .map(Food.fromMap);
+  check(
+    active.length == 6 &&
+        active.map((f) => f.daysFrom(today)).toSet().containsAll([
+          -1,
+          0,
+          1,
+          3,
+          35,
+          60,
+        ]),
+    'sample expiration dates across year boundary',
+  );
+  check(
+    samples.map((r) => r['id']).toSet().length == samples.length,
+    'unique sample IDs',
+  );
+  check(
+    sampleRows(today, armenian: true).first['name'] == 'Մածուն',
+    'Armenian samples',
+  );
+  final history = Statistics.fromRows([
+    for (final r in samples)
+      if (r['status'] != 'active')
+        {...r, 'amount': 1, 'priced': 1, 'cents': r['priceCents']},
+  ]);
+  check(
+    history.used == 6 && history.wasted == 3 && history.savings == 2880,
+    'sample statistics and prices',
+  );
+  check(
+    history.usedBreakdown.every(
+          (r) => r.name == 'Apples' || r.name == 'Eggs',
+        ) &&
+        history.usedBreakdown.length == 6,
+    'used chart excludes waste',
+  );
   final food = Food(
     name: 'Թարմ կաթ',
     quantity: 0.5,
@@ -82,5 +126,5 @@ void main() {
     Ingredient.fromJson({'strIngredient': ' Milk '}).name == 'Milk',
     'ingredient JSON',
   );
-  print('$checks model checks passed.');
+  stdout.writeln('$checks model checks passed.');
 }
