@@ -1,48 +1,22 @@
-// Browser data persists in preferences. Practice data stays in memory.
-import 'dart:convert';
-import 'package:shared_preferences/shared_preferences.dart';
 import '../models/food.dart';
 import '../models/statistics.dart';
-
 import 'food_store.dart';
 
-class DatabaseHelper implements FoodStore {
-  DatabaseHelper._();
-  DatabaseHelper.practice(this._samples);
-  List<Map<String, dynamic>>? _samples;
-  static final instance = DatabaseHelper._();
-  static const _key = 'foodwise.browser.foods';
-
-  Future<List<Map<String, dynamic>>> _read() async {
-    if (_samples case final rows?) return rows;
-    final prefs = await SharedPreferences.getInstance();
-    final rows = jsonDecode(prefs.getString(_key) ?? '[]') as List;
-    return rows.cast<Map<String, dynamic>>();
-  }
-
-  Future<void> _save(List<Map<String, dynamic>> rows) async {
-    if (_samples != null) {
-      _samples = rows;
-      return;
-    }
-    final prefs = await SharedPreferences.getInstance();
-    if (!await prefs.setString(_key, jsonEncode(rows))) {
-      throw StateError('Browser storage unavailable');
-    }
-  }
+class PracticeStore implements FoodStore {
+  PracticeStore(this._rows);
+  final List<Map<String, dynamic>> _rows;
 
   @override
   Future<int> insertFood(Food food) async {
-    final rows = await _read();
+    final rows = _rows;
     final id = rows.isEmpty ? 1 : (rows.last['id'] as int) + 1;
     rows.add({...food.toMap(), 'id': id, 'status': 'active'});
-    await _save(rows);
     return id;
   }
 
   @override
   Future<List<Food>> getFoods() async {
-    final rows = await _read();
+    final rows = _rows;
     final items = rows
         .where((row) => row['status'] == 'active')
         .map(Food.fromMap)
@@ -55,7 +29,7 @@ class DatabaseHelper implements FoodStore {
   }
 
   Future<int> _change(int id, Map<String, Object?>? values) async {
-    final rows = await _read();
+    final rows = _rows;
     final index = rows.indexWhere(
       (row) => row['id'] == id && row['status'] == 'active',
     );
@@ -65,7 +39,6 @@ class DatabaseHelper implements FoodStore {
     } else {
       rows[index].addAll(values);
     }
-    await _save(rows);
     return 1;
   }
 
@@ -89,7 +62,7 @@ class DatabaseHelper implements FoodStore {
     final today = DateTime.now();
     final start = isoDate(DateTime(today.year, today.month, today.day - 29));
     final groups = <String, Map<String, dynamic>>{};
-    for (final row in await _read()) {
+    for (final row in _rows) {
       final date = row['completed'] as String?;
       if (date == null ||
           date.compareTo(start) < 0 ||
@@ -126,8 +99,8 @@ class DatabaseHelper implements FoodStore {
 
   @override
   Future<int> deleteAllData() async {
-    final rows = await _read();
-    await _save([]);
-    return rows.length;
+    final count = _rows.length;
+    _rows.clear();
+    return count;
   }
 }

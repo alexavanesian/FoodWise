@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 
 import '../localization/strings.dart';
@@ -53,9 +52,7 @@ class Settings extends StatelessWidget {
             ),
           ),
           gap,
-          if (kIsWeb)
-            Panel(Text(t('androidReminders')))
-          else if (!demo)
+          if (!demo)
             Panel(
               Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,

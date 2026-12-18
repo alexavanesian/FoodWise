@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -51,8 +50,7 @@ class _FoodWiseState extends State<FoodWise> {
 
   @override
   Widget build(BuildContext context) {
-    final language =
-        widget.prefs.getString('language') ?? (kIsWeb ? 'en' : 'hy');
+    final language = widget.prefs.getString('language') ?? 'hy';
     return MaterialApp(
       title: 'FoodWise',
       debugShowCheckedModeBanner: false,

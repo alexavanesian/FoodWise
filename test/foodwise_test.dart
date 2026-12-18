@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:foodwise/models/food.dart';
-import 'package:foodwise/database/browser_storage.dart';
+import 'package:foodwise/database/practice_store.dart';
 import 'package:foodwise/models/samples.dart';
 import 'package:foodwise/models/statistics.dart';
 import 'package:foodwise/screens/food_form.dart';
@@ -49,9 +49,7 @@ void main() {
   testWidgets('selecting used shows its breakdown and leaves waste unchanged', (
     tester,
   ) async {
-    final db = DatabaseHelper.practice(
-      sampleRows(DateTime.now(), armenian: true),
-    );
+    final db = PracticeStore(sampleRows(DateTime.now(), armenian: true));
     final stats = await db.getStatistics();
     expect(stats.used, 6);
     expect(stats.wasted, 3);
@@ -70,8 +68,8 @@ void main() {
   });
   test('clearing practice food leaves a fresh demo intact', () async {
     final today = DateTime.now();
-    final first = DatabaseHelper.practice(sampleRows(today, armenian: false));
-    final second = DatabaseHelper.practice(sampleRows(today, armenian: false));
+    final first = PracticeStore(sampleRows(today, armenian: false));
+    final second = PracticeStore(sampleRows(today, armenian: false));
     await first.markFood((await first.getFoods()).first.id!, 'wasted');
     expect((await first.getStatistics()).wasted, 4);
     expect(await first.deleteAllData(), 15);
