@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../models/food.dart';
-import '../database/storage.dart';
+import '../database/database_helper.dart';
 import '../database/food_store.dart';
 import '../widgets/ingredient_picker.dart';
 import '../localization/strings.dart';

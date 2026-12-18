@@ -113,10 +113,6 @@ class Strings {
       'Mark food as used or wasted to see results.',
       'Արդյունքների համար նշեք օգտագործված կամ թափված մթերքը։',
     ),
-    'androidReminders': (
-      'Expiration reminders are available in the Android app.',
-      'Ժամկետի հիշեցումները հասանելի են Android հավելվածում։',
-    ),
     'reminders': ('Expiration reminders', 'Ժամկետի հիշեցումներ'),
     'notify': ('Notify me', 'Ծանուցել'),
     'time': ('Reminder time', 'Հիշեցման ժամ'),

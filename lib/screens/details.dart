@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../localization/strings.dart';
 import '../models/food.dart';
-import '../database/storage.dart';
+import '../database/database_helper.dart';
 import '../database/food_store.dart';
 import '../widgets/common.dart';
 import 'food_form.dart';

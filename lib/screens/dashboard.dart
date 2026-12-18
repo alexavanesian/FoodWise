@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart' show kIsWeb;
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -13,9 +12,9 @@ import 'food_form.dart';
 import 'details.dart';
 import 'settings.dart';
 import 'statistics_screen.dart';
-import '../database/storage.dart';
+import '../database/database_helper.dart';
 import '../database/food_store.dart';
-import '../database/browser_storage.dart' as browser;
+import '../database/practice_store.dart';
 import '../models/samples.dart';
 import '../services/reminders.dart';
 import '../widgets/common.dart';
@@ -43,9 +42,7 @@ class _DashboardState extends State<Dashboard> with WidgetsBindingObserver {
     final armenian = context.t.language == 'hy';
     setState(() {
       practice = practice == null
-          ? browser.DatabaseHelper.practice(
-              sampleRows(DateTime.now(), armenian: armenian),
-            )
+          ? PracticeStore(sampleRows(DateTime.now(), armenian: armenian))
           : null;
       foods = [];
       stats = null;
@@ -65,7 +62,7 @@ class _DashboardState extends State<Dashboard> with WidgetsBindingObserver {
   bool loading = true, busy = false, hasInventory = false;
   bool loadFailed = false;
   int revision = 0;
-  bool get enabled => !kIsWeb && (widget.prefs.getBool('enabled') ?? false);
+  bool get enabled => (widget.prefs.getBool('enabled') ?? false);
   int get days => widget.prefs.getInt('days') ?? 2;
   int get minutes => widget.prefs.getInt('minutes') ?? 480;
   Future<void> pending = Future.value();
@@ -90,7 +87,7 @@ class _DashboardState extends State<Dashboard> with WidgetsBindingObserver {
 
   // Serialize scheduling so that the newest inventory always wins.
   Future<void> schedule({bool force = false}) {
-    if (practice != null || kIsWeb || (!force && !enabled)) {
+    if (practice != null || (!force && !enabled)) {
       return Future.value();
     }
     final savedFoods = foods;
