@@ -59,8 +59,6 @@ class _DetailsState extends State<Details> {
     final t = context.t;
     final date = MaterialLocalizations.of(context).formatMediumDate;
     final fields = {
-      'name': food.name,
-      'status': t.timing(food.days),
       'quantity': t.amount(food),
       'storage': t(food.category),
       'added': date(food.added),
@@ -75,60 +73,33 @@ class _DetailsState extends State<Details> {
           child: ListView(
             padding: padding,
             children: [
-              Panel(
-                Icon(
-                  switch (food.category) {
-                    'fridge' => Icons.kitchen_outlined,
-                    'freezer' => Icons.ac_unit,
-                    _ => Icons.inventory_2_outlined,
-                  },
-                  size: 76,
-                  color: Theme.of(context).colorScheme.primary,
-                ),
-                color: Theme.of(context).colorScheme.primaryContainer,
+              Text(food.name, style: Theme.of(context).textTheme.headlineSmall),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: ExpiryText(food.days),
               ),
-              gap,
-              Panel(
-                Column(
-                  children: [
-                    for (final entry in fields.entries)
-                      Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 6),
-                        child: Row(
-                          children: [
-                            Expanded(child: Text(t(entry.key))),
-                            Expanded(
-                              child: entry.key == 'status'
-                                  ? Align(
-                                      alignment: Alignment.centerRight,
-                                      child: ExpiryBadge(food.days),
-                                    )
-                                  : Text(
-                                      entry.value,
-                                      textAlign: TextAlign.end,
-                                      style: const TextStyle(
-                                        fontWeight: FontWeight.bold,
-                                      ),
-                                    ),
-                            ),
-                          ],
-                        ),
+              const Divider(height: 32),
+              for (final entry in fields.entries)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  child: Row(
+                    children: [
+                      Expanded(child: Text(t(entry.key))),
+                      Expanded(
+                        child: Text(entry.value, textAlign: TextAlign.end),
                       ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
               gap,
               if (busy) const LinearProgressIndicator(),
-              OutlinedButton.icon(
-                onPressed: busy ? null : edit,
-                icon: const Icon(Icons.edit_outlined),
-                label: Text(t('edit')),
-              ),
+              TextButton(onPressed: busy ? null : edit, child: Text(t('edit'))),
               FilledButton.icon(
                 onPressed: busy ? null : () => finish('used'),
                 icon: const Icon(Icons.check),
                 label: Text(t('usedAction')),
               ),
+              const SizedBox(height: 8),
               OutlinedButton(
                 onPressed: busy ? null : () => finish('wasted'),
                 child: Text(t('wastedAction')),

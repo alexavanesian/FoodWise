@@ -31,88 +31,62 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
       padding: padding,
       physics: const AlwaysScrollableScrollPhysics(),
       children: [
-        Row(
-          children: [
-            const Icon(Icons.date_range_outlined),
-            const SizedBox(width: 10),
-            Expanded(child: Heading(t('period'))),
-          ],
-        ),
-        gap,
-        Panel(
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Heading(t('share')),
-              if (total > 0)
-                Text(
-                  t('selectChart'),
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
-              for (final isUsed in [true, false]) ...[
-                const SizedBox(height: 10),
-                _OutcomeBar(
-                  label: t(isUsed ? 'used' : 'wasted'),
-                  count: isUsed ? stats.used : stats.wasted,
-                  percent: isUsed ? stats.usedPercent : stats.wastedPercent,
-                  color: isUsed ? scheme.primary : wasteColor,
-                  selected: total > 0 && used == isUsed,
-                  select: total == 0
-                      ? null
-                      : () => setState(() => selectedUsed = isUsed),
-                ),
-              ],
-              if (total > 0) ...[
-                gap,
-                Semantics(
-                  liveRegion: true,
-                  child: Heading(t(used ? 'mostUsed' : 'top')),
-                ),
-                if (count == 0) Text(t(used ? 'noUsed' : 'noWaste')),
-                for (final row in rows.take(3))
-                  Padding(
-                    padding: const EdgeInsets.only(top: 12),
-                    child: Column(
-                      children: [
-                        Row(
-                          children: [
-                            Expanded(child: Text(row.name)),
-                            Text(
-                              '${row.count}  •  ${(100 * row.count / count).round()}%',
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 5),
-                        LinearProgressIndicator(
-                          value: row.count / count,
-                          minHeight: 6,
-                          color: accent,
-                          backgroundColor: scheme.surfaceContainerHighest,
-                          borderRadius: BorderRadius.circular(6),
-                        ),
-                      ],
-                    ),
+        Heading(t('period')),
+        const Divider(height: 24),
+        Heading(t('share')),
+        if (total > 0)
+          Text(t('selectChart'), style: Theme.of(context).textTheme.bodySmall),
+        for (final isUsed in [true, false])
+          _OutcomeBar(
+            label: t(isUsed ? 'used' : 'wasted'),
+            count: isUsed ? stats.used : stats.wasted,
+            percent: isUsed ? stats.usedPercent : stats.wastedPercent,
+            color: isUsed ? scheme.primary : wasteColor,
+            selected: total > 0 && used == isUsed,
+            select: total == 0
+                ? null
+                : () => setState(() => selectedUsed = isUsed),
+          ),
+        if (total > 0) ...[
+          gap,
+          Semantics(
+            liveRegion: true,
+            child: Heading(t(used ? 'mostUsed' : 'top')),
+          ),
+          if (count == 0) Text(t(used ? 'noUsed' : 'noWaste')),
+          for (final row in rows.take(3))
+            Padding(
+              padding: const EdgeInsets.only(top: 12),
+              child: Column(
+                children: [
+                  Row(
+                    children: [
+                      Expanded(child: Text(row.name)),
+                      Text(
+                        '${row.count}  •  ${(100 * row.count / count).round()}%',
+                      ),
+                    ],
                   ),
-              ] else
-                Notice(t('noStats')),
-            ],
-          ),
-        ),
+                  const SizedBox(height: 5),
+                  LinearProgressIndicator(
+                    value: row.count / count,
+                    minHeight: 6,
+                    color: accent,
+                    backgroundColor: scheme.surfaceContainerHighest,
+                  ),
+                ],
+              ),
+            ),
+        ] else
+          Notice(t('noStats')),
+        const Divider(height: 32),
+        Heading(t('savings')),
         gap,
-        Panel(
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Heading(t('savings')),
-              gap,
-              if (stats.savings case final num price) ...[
-                Text(t.money(price), style: style),
-                Text('${t("priced")} • ${stats.priced} / ${stats.used}'),
-              ] else
-                Text(t('noPrices')),
-            ],
-          ),
-        ),
+        if (stats.savings case final num price) ...[
+          Text(t.money(price), style: style),
+          Text('${t("priced")} • ${stats.priced} / ${stats.used}'),
+        ] else
+          Text(t('noPrices')),
       ],
     );
   }
@@ -135,59 +109,39 @@ class _OutcomeBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final shape = RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(14),
-      side: BorderSide(
-        color: selected ? color : Theme.of(context).colorScheme.outlineVariant,
-      ),
-    );
     return Semantics(
       button: true,
       selected: selected,
-      child: Material(
-        color: color.withValues(alpha: selected ? 0.10 : 0.02),
-        shape: shape,
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: select,
-          child: Padding(
-            padding: const EdgeInsets.all(12),
-            child: Column(
-              children: [
-                Row(
-                  children: [
-                    Icon(
-                      selected
-                          ? Icons.radio_button_checked
-                          : Icons.radio_button_off,
-                      color: color,
-                      size: 18,
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(child: Heading(label)),
-                    Text('$count'),
-                    const SizedBox(width: 14),
-                    Text(
-                      '$percent%',
-                      style: TextStyle(
-                        color: color,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                LinearProgressIndicator(
-                  value: percent / 100,
-                  color: color,
-                  minHeight: 12,
-                  borderRadius: BorderRadius.circular(8),
-                  backgroundColor: Theme.of(
-                    context,
-                  ).colorScheme.surfaceContainerHighest,
-                ),
-              ],
-            ),
+      child: InkWell(
+        onTap: select,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 10),
+          child: Column(
+            children: [
+              Row(
+                children: [
+                  Icon(
+                    selected
+                        ? Icons.radio_button_checked
+                        : Icons.radio_button_off,
+                    color: color,
+                    size: 18,
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(child: Text(label)),
+                  Text('$count  ($percent%)'),
+                ],
+              ),
+              const SizedBox(height: 8),
+              LinearProgressIndicator(
+                value: percent / 100,
+                color: color,
+                minHeight: 8,
+                backgroundColor: Theme.of(
+                  context,
+                ).colorScheme.surfaceContainerHighest,
+              ),
+            ],
           ),
         ),
       ),

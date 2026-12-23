@@ -29,21 +29,29 @@ class _FoodWiseState extends State<FoodWise> {
           : const Color(0xffcef1dc),
       surface: dark ? const Color(0xff101915) : const Color(0xfff5f8f4),
     );
-    const size = Size(0, 50);
+    final shape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(6),
+    );
+    const size = Size(0, 48);
     return ThemeData(
-      useMaterial3: true,
       fontFamilyFallback: const ['FoodWiseArmenian'],
       colorScheme: colors,
+      scaffoldBackgroundColor: dark
+          ? colors.surface
+          : colors.surfaceContainerLowest,
+      appBarTheme: AppBarThemeData(
+        backgroundColor: dark ? colors.primaryContainer : colors.primary,
+        foregroundColor: dark ? colors.onPrimaryContainer : colors.onPrimary,
+        scrolledUnderElevation: 0,
+      ),
       filledButtonTheme: FilledButtonThemeData(
-        style: FilledButton.styleFrom(minimumSize: size),
+        style: FilledButton.styleFrom(minimumSize: size, shape: shape),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
-        style: OutlinedButton.styleFrom(minimumSize: size),
+        style: OutlinedButton.styleFrom(minimumSize: size, shape: shape),
       ),
-      inputDecorationTheme: InputDecorationTheme(
-        filled: true,
-        fillColor: colors.surfaceContainerLowest,
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
+      inputDecorationTheme: const InputDecorationTheme(
+        border: OutlineInputBorder(),
       ),
     );
   }

@@ -191,17 +191,15 @@ class _FoodFormState extends State<FoodForm> {
                       validator: (_) => expires == null ? t('required') : null,
                     ),
                     gap,
-                    Heading(t('storage')),
-                    Wrap(
-                      spacing: 6,
-                      children: [
+                    DropdownButtonFormField<String>(
+                      initialValue: category,
+                      isExpanded: true,
+                      decoration: InputDecoration(labelText: t('storage')),
+                      items: [
                         for (final c in categories)
-                          ChoiceChip(
-                            label: Text(t(c)),
-                            selected: category == c,
-                            onSelected: (_) => setState(() => category = c),
-                          ),
+                          DropdownMenuItem(value: c, child: Text(t(c))),
                       ],
+                      onChanged: (value) => category = value ?? category,
                     ),
                     gap,
                     TextFormField(
@@ -217,8 +215,7 @@ class _FoodFormState extends State<FoodForm> {
                       onPressed: busy ? null : save,
                       child: Text(t('save')),
                     ),
-                    gap,
-                    OutlinedButton(
+                    TextButton(
                       onPressed: () => Navigator.pop(context),
                       child: Text(t('cancel')),
                     ),

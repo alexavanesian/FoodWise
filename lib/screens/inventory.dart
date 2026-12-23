@@ -33,26 +33,33 @@ class _InventoryState extends State<Inventory> {
         ),
         gap,
         Wrap(
-          spacing: 6,
-          runSpacing: 4,
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: 8,
+          runSpacing: 8,
           children: [
-            for (final key in ['all', ...categories])
-              ChoiceChip(
-                showCheckmark: false,
-                selected: key == filter,
-                label: Text(
-                  '${t(key)} (${foods.where((f) => f.matches("", key)).length})',
-                ),
-                onSelected: (_) => setState(() => filter = key),
-              ),
+            DropdownButton<String>(
+              style: Theme.of(context).textTheme.bodyMedium,
+              value: filter,
+              items: [
+                for (final key in ['all', ...categories])
+                  DropdownMenuItem(
+                    value: key,
+                    child: Text(
+                      '${t(key)} (${foods.where((f) => f.matches("", key)).length})',
+                    ),
+                  ),
+              ],
+              onChanged: (key) {
+                if (key != null) setState(() => filter = key);
+              },
+            ),
+            AddButton(widget.add),
           ],
         ),
-        gap,
-        Heading(t(filter == 'all' ? 'allFood' : filter)),
+        const Divider(),
         if (found.isEmpty) Notice(t(foods.isEmpty ? 'empty' : 'noMatch')),
         for (final food in found) FoodTile(food, () => widget.open(food)),
-        gap,
-        AddButton(widget.add),
       ],
     );
   }

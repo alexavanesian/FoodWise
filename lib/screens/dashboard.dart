@@ -270,6 +270,8 @@ class _DashboardState extends State<Dashboard> with WidgetsBindingObserver {
   @override
   Widget build(BuildContext context) {
     final t = context.t;
+    final showLabels =
+        t.language != 'hy' || MediaQuery.sizeOf(context).width >= 560;
     return PopScope(
       canPop: index == 0,
       onPopInvokedWithResult: (didPop, result) {
@@ -278,25 +280,20 @@ class _DashboardState extends State<Dashboard> with WidgetsBindingObserver {
       child: Scaffold(
         appBar: AppBar(
           actions: [
-            if (practice != null && MediaQuery.sizeOf(context).width < 500)
+            if (practice != null)
               IconButton(
                 tooltip: t('exitDemo'),
                 onPressed: busy ? null : toggleDemo,
                 icon: const Icon(Icons.exit_to_app),
-              )
-            else if (practice != null)
-              TextButton.icon(
-                onPressed: busy ? null : toggleDemo,
-                icon: const Icon(Icons.exit_to_app),
-                label: Text(t('exitDemo')),
               ),
           ],
-          leading: index == 0
-              ? Icon(Icons.eco, color: Theme.of(context).colorScheme.primary)
-              : BackButton(onPressed: back),
-          title: Text(
-            index == 0 ? 'FoodWise' : t(tabs[index]),
-            style: const TextStyle(fontSize: 19, fontWeight: FontWeight.bold),
+          leading: index == 0 ? null : BackButton(onPressed: back),
+          title: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              index == 0 ? 'FoodWise' : t(tabs[index]),
+              style: const TextStyle(fontSize: 19, fontWeight: FontWeight.bold),
+            ),
           ),
         ),
         body: SafeArea(
@@ -307,17 +304,27 @@ class _DashboardState extends State<Dashboard> with WidgetsBindingObserver {
             ),
           ),
         ),
-        bottomNavigationBar: NavigationBar(
-          selectedIndex: index,
-          onDestinationSelected: navigate,
-          labelBehavior:
-              MediaQuery.sizeOf(context).width < 500 && t.language == 'hy'
-              ? NavigationDestinationLabelBehavior.onlyShowSelected
-              : NavigationDestinationLabelBehavior.alwaysShow,
-          labelTextStyle: const WidgetStatePropertyAll(TextStyle(fontSize: 11)),
-          destinations: [
-            for (var i = 0; i < tabs.length; i++)
-              NavigationDestination(icon: Icon(icons[i]), label: t(tabs[i])),
+        bottomNavigationBar: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Divider(height: 1),
+            BottomNavigationBar(
+              elevation: 0,
+              currentIndex: index,
+              onTap: navigate,
+              type: BottomNavigationBarType.fixed,
+              showUnselectedLabels: showLabels,
+              showSelectedLabels: showLabels,
+              selectedFontSize: 12,
+              items: [
+                for (var i = 0; i < tabs.length; i++)
+                  BottomNavigationBarItem(
+                    icon: Icon(icons[i]),
+                    label: t(tabs[i]),
+                    tooltip: t(tabs[i]),
+                  ),
+              ],
+            ),
           ],
         ),
       ),

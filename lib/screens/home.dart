@@ -17,36 +17,13 @@ class Home extends StatelessWidget {
       padding: padding,
       physics: const AlwaysScrollableScrollPhysics(),
       children: [
-        Panel(
-          Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Heading(t('total')),
-                    Text(
-                      '${foods.length}',
-                      style: Theme.of(context).textTheme.displayMedium
-                          ?.copyWith(fontWeight: FontWeight.w700),
-                    ),
-                    Text(t('stored')),
-                  ],
-                ),
-              ),
-              Icon(
-                Icons.kitchen_outlined,
-                size: 68,
-                color: Theme.of(context).colorScheme.primary,
-              ),
-            ],
-          ),
-          color: Theme.of(context).colorScheme.primaryContainer,
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: 8,
+          runSpacing: 8,
+          children: [Text('${t("total")}: ${foods.length}'), AddButton(add)],
         ),
-        gap,
-        AddButton(add),
-        gap,
-        const Divider(),
         gap,
         Row(
           children: [
@@ -54,8 +31,9 @@ class Home extends StatelessWidget {
             Text(t('days')),
           ],
         ),
+        const Divider(),
         if (soon.isEmpty) Notice(t(foods.isEmpty ? 'empty' : 'noneSoon')),
-        for (final food in soon) FoodTile(food, () => open(food), home: true),
+        for (final food in soon) FoodTile(food, () => open(food)),
       ],
     );
   }
