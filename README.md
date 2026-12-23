@@ -9,3 +9,10 @@ Install Flutter, the Android SDK, and the Flutter extension for VS Code. Open th
 ## Install the APK
 
 [Download FoodWise.apk](https://github.com/alexavanesian/FoodWise/raw/refs/heads/master/FoodWise.apk) on your Android phone. Open the file and tap **Install**.
+
+## Աշխատանքի առաջարկվող բաժանում
+
+- Ալեքսանդր (30%) — տվյալների բազա և հավելվածի կառուցվածք
+- Նարեկ (25%) — մթերքների ավելացում և խմբագրում
+- Յուրա (25%) — գլխավոր էջ և վիճակագրություն
+- Արամ (20%) — հիշեցումներ և կարգավորումներ
